@@ -2,7 +2,10 @@ const test=require("node:test");const assert=require("node:assert/strict");const
 const names=["garlic","spring-bulbs","tomato-ripening","dig-dahlias","cover-crops","prune-hydrangeas","soil-temperature-ready","harden-off-seedlings"];
 for(const slug of names){test("million impressions garden SEO contract: "+slug,()=>{
  const src=fs.readFileSync(path.join(__dirname,"..","public/national-tools/planting",slug,"index.html"),"utf8");
- const title=(src.match(/<title>([^<]*)<\/title>/)||[])[1];assert.ok(title);assert.ok(title.length<=60,slug+": title "+title.length);
+ // The written title must fit 60 characters. A tool whose written title leaves no room still names its maker
+ // after it, as every tool in the chrisizworski.com Tools feed does (owner decision, 2026-12-30).
+ const published=(src.match(/<title>([^<]*)<\/title>/)||[])[1];assert.ok(published);assert.match(published,/Chris Izworski/,slug+": title names its maker");
+ const title=published.replace(/ \| Chris Izworski$/,"");assert.ok(title.length<=60,slug+": title "+title.length);
  const desc=(src.match(/<meta name="description" content="([^"]*)"/)||[])[1];assert.ok(desc);assert.ok(desc.length<=158,slug+": description "+desc.length);
  const canonical=(src.match(/<link rel="canonical" href="([^"]+)"/)||[])[1];
  assert.equal(canonical,"https://chrisizworski.com/national-tools/planting/"+slug+"/");

@@ -67,7 +67,11 @@ test('station history rebuilds from the committed measured record and covers the
 });
 
 test('page: query-first title, national scope, and Michigan visitors handed to the Michigan tool', () => {
-  const title = PAGE.match(/<title>([^<]+)<\/title>/)[1], desc = PAGE.match(/<meta name="description" content="([^"]+)"/)[1], h1 = PAGE.match(/<h1>([^<]+)<\/h1>/)[1];
+  // The written, query-first title is measured on its own. The page title then names the maker,
+  // as every tool in the chrisizworski.com Tools feed does (owner decision, 2026-12-30).
+  const published = PAGE.match(/<title>([^<]+)<\/title>/)[1], byline = ' | Chris Izworski';
+  assert.ok(published.endsWith(byline), 'the page title names its maker');
+  const title = published.slice(0, -byline.length), desc = PAGE.match(/<meta name="description" content="([^"]+)"/)[1], h1 = PAGE.match(/<h1>([^<]+)<\/h1>/)[1];
   assert.match(title, /^Soil Temperature by ZIP Code/); assert.ok(title.length <= 60 && desc.length <= 158);
   for (const s of [title, desc, h1, PAGE.match(/<p class="lede">([^<]+)<\/p>/)[1]]) assert.doesNotMatch(s, /Michigan/i, 'national copy must not compete for Michigan searches');
   assert.match(PAGE, /<p class="ss-hand" id="ss-michigan" hidden>In Michigan\?[^<]*<a id="ss-michigan-link" href="\/michigan-soil-temperature\/">/);
